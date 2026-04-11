@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Heart, Plus, Trash2, Mail, Phone, MapPin, ArrowLeft, LogOut } from "lucide-react";
+import { Heart, Plus, Trash2, Mail, Phone, MapPin, ArrowLeft, LogOut, Edit } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 interface Volunteer {
@@ -49,6 +49,7 @@ export default function Dashboard() {
   ]);
 
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -58,16 +59,44 @@ export default function Dashboard() {
 
   const handleAddVolunteer = () => {
     if (formData.name && formData.email) {
-      const newVolunteer: Volunteer = {
-        id: Date.now().toString(),
-        ...formData,
-        joinDate: new Date().toISOString().split("T")[0],
-        status: "active",
-      };
-      setVolunteers([...volunteers, newVolunteer]);
+      if (editingId) {
+        // Update existing volunteer
+        setVolunteers(
+          volunteers.map((v) =>
+            v.id === editingId ? { ...v, ...formData } : v
+          )
+        );
+        setEditingId(null);
+      } else {
+        // Add new volunteer
+        const newVolunteer: Volunteer = {
+          id: Date.now().toString(),
+          ...formData,
+          joinDate: new Date().toISOString().split("T")[0],
+          status: "active",
+        };
+        setVolunteers([...volunteers, newVolunteer]);
+      }
       setFormData({ name: "", email: "", phone: "", location: "" });
       setShowForm(false);
     }
+  };
+
+  const handleEditVolunteer = (volunteer: Volunteer) => {
+    setEditingId(volunteer.id);
+    setFormData({
+      name: volunteer.name,
+      email: volunteer.email,
+      phone: volunteer.phone,
+      location: volunteer.location,
+    });
+    setShowForm(true);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setFormData({ name: "", email: "", phone: "", location: "" });
+    setShowForm(false);
   };
 
   const handleDeleteVolunteer = (id: string) => {
@@ -179,10 +208,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Add Volunteer Form */}
+        {/* Add/Edit Volunteer Form */}
         <div className="bg-white rounded-xl border border-border p-6 mb-12">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-foreground">Add New Volunteer</h3>
+            <h3 className="text-xl font-bold text-foreground">
+              {editingId ? "Edit Volunteer" : "Add New Volunteer"}
+            </h3>
             {!showForm && (
               <Button
                 onClick={() => setShowForm(true)}
@@ -254,14 +285,10 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="flex gap-3 pt-2">
-                <Button onClick={handleAddVolunteer}>Add Volunteer</Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowForm(false);
-                    setFormData({ name: "", email: "", phone: "", location: "" });
-                  }}
-                >
+                <Button onClick={handleAddVolunteer}>
+                  {editingId ? "Update Volunteer" : "Add Volunteer"}
+                </Button>
+                <Button variant="outline" onClick={handleCancelEdit}>
                   Cancel
                 </Button>
               </div>
@@ -343,14 +370,24 @@ export default function Dashboard() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDeleteVolunteer(volunteer.id)}
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEditVolunteer(volunteer)}
+                          className="text-primary hover:text-primary hover:bg-primary/10"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteVolunteer(volunteer.id)}
+                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
