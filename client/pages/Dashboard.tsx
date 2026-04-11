@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Heart, Plus, Trash2, Mail, Phone, MapPin, ArrowLeft } from "lucide-react";
+import { Heart, Plus, Trash2, Mail, Phone, MapPin, ArrowLeft, LogOut } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 interface Volunteer {
   id: string;
@@ -15,6 +16,8 @@ interface Volunteer {
 }
 
 export default function Dashboard() {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [volunteers, setVolunteers] = useState<Volunteer[]>([
     {
       id: "1",
@@ -71,6 +74,11 @@ export default function Dashboard() {
     setVolunteers(volunteers.filter((v) => v.id !== id));
   };
 
+  const handleSignOut = () => {
+    signOut();
+    navigate("/");
+  };
+
   const activeCount = volunteers.filter((v) => v.status === "active").length;
 
   return (
@@ -85,17 +93,26 @@ export default function Dashboard() {
             <h1 className="text-xl font-bold text-foreground">VolunteerHub</h1>
           </div>
           <nav className="flex items-center gap-4">
-            <Link to="/">
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" />
-                Back Home
-              </Button>
-            </Link>
             <Link to="/hours">
               <Button variant="outline" size="sm">
                 View Hours
               </Button>
             </Link>
+            <div className="flex items-center gap-3 pl-4 border-l border-border">
+              <div className="text-right hidden sm:block">
+                <p className="text-sm font-medium text-foreground">{user?.name}</p>
+                <p className="text-xs text-foreground/60">{user?.email}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                className="flex items-center gap-2 text-destructive hover:text-destructive hover:bg-destructive/10"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </Button>
+            </div>
           </nav>
         </div>
       </header>

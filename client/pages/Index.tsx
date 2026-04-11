@@ -21,14 +21,14 @@ export default function Index() {
             <a href="#how-it-works" className="text-foreground/70 hover:text-foreground transition">
               How It Works
             </a>
-            <Link to="/dashboard">
+            <Link to="/signup">
               <Button variant="default" size="sm">
                 Get Started
               </Button>
             </Link>
           </nav>
           <div className="md:hidden">
-            <Link to="/dashboard">
+            <Link to="/signup">
               <Button variant="default" size="sm">
                 Start
               </Button>
@@ -50,14 +50,14 @@ export default function Index() {
             Track volunteer signups, manage hours, and build a thriving community of dedicated volunteers. Modern tools for modern volunteering.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/dashboard">
+            <Link to="/signup">
               <Button size="lg" className="w-full sm:w-auto">
                 Launch Dashboard
               </Button>
             </Link>
-            <Link to="/hours">
+            <Link to="/signin">
               <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                View Hours
+                Sign In
               </Button>
             </Link>
           </div>
@@ -174,13 +174,13 @@ export default function Index() {
           <p className="text-lg mb-8 opacity-90 max-w-2xl mx-auto">
             Join organizations worldwide managing their volunteers with VolunteerHub
           </p>
-          <Link to="/dashboard">
+          <Link to="/signup">
             <Button
               size="lg"
               variant="secondary"
               className="hover:bg-secondary/90"
             >
-              Launch Your Dashboard
+              Create Your Account
             </Button>
           </Link>
         </div>
