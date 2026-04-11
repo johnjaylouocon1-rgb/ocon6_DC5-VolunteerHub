@@ -61,4 +61,17 @@ const App = () => (
   </QueryClientProvider>
 );
 
-createRoot(document.getElementById("root")!).render(<App />);
+// Prevent multiple root creations during hot reload
+declare global {
+  interface Window {
+    __REACT_ROOT__: any;
+  }
+}
+
+const rootElement = document.getElementById("root");
+if (rootElement) {
+  if (!window.__REACT_ROOT__) {
+    window.__REACT_ROOT__ = createRoot(rootElement);
+  }
+  window.__REACT_ROOT__.render(<App />);
+}
